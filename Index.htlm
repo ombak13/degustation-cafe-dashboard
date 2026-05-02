@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cave Café">
+<meta name="theme-color" content="#0E0805">
+<title>Ma Cave Café</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='38' fill='%230E0805'/%3E%3Ctext x='90' y='128' text-anchor='middle' font-size='95' font-family='system-ui'%3E%E2%98%95%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0E0805;--sur:#160C07;--card:#1C1009;--cr:#F5E6D3;--mu:#A88670;--am:#D69150;--go:#F0B66D;--gr:#88B872;--re:#D67B6E;--bdr:rgba(214,145,80,0.14)}
+html,body{height:100%;background:var(--bg);color:var(--cr);font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{background:radial-gradient(ellipse at top,rgba(214,145,80,0.08) 0%,transparent 55%) var(--bg) no-repeat fixed}
+#app{max-width:430px;margin:0 auto;min-height:100svh;padding-bottom:110px}
+
+/* Typography */
+.eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(–am);font-weight:600;margin-bottom:4px}
+.h1{font-family:‘Fraunces’,serif;font-size:32px;font-weight:400;line-height:1;letter-spacing:-.01em;margin-bottom:20px}
+.h1 em{font-style:italic;color:var(–am)}
+.h2{font-family:‘Fraunces’,serif;font-size:17px;font-weight:400;font-style:italic;color:var(–am)}
+.serif{font-family:‘Fraunces’,serif}
+
+/* Layout */
+.hdr{padding:max(env(safe-area-inset-top,0px),44px) 22px 0}
+.body{padding:0 22px}
+.sticky-hdr{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(–bg) 78%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.form-hdr{display:flex;justify-content:space-between;align-items:center;padding:max(env(safe-area-inset-top,0px),44px) 22px 14px;border-bottom:1px solid rgba(214,145,80,.08)}
+.detail-hdr{padding:max(env(safe-area-inset-top,0px),44px) 22px 0}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;background:var(–sur);padding:4px;border-radius:12px;margin-bottom:16px;border:1px solid rgba(214,145,80,.09)}
+.tab{flex:1;padding:10px;border:none;border-radius:8px;font-family:‘Manrope’,sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;background:transparent;color:var(–mu);display:flex;align-items:center;justify-content:center;gap:5px}
+.tab.active{background:linear-gradient(135deg,var(–go),var(–am));color:#0E0805;font-weight:700}
+.nav-tabs{display:flex;gap:4px;background:var(–sur);padding:4px;border-radius:12px;margin-bottom:16px;border:1px solid rgba(214,145,80,.08)}
+.nav-tab{flex:1;padding:9px 12px;border:none;background:transparent;color:var(–mu);font-family:‘Manrope’,sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;border-radius:8px}
+.nav-tab.active{background:rgba(214,145,80,.1);color:var(–go)}
+
+/* Stats */
+.stats{display:flex;gap:8px;margin-bottom:18px}
+.stat{flex:1;background:linear-gradient(180deg,rgba(214,145,80,.08),rgba(214,145,80,.03));border:1px solid rgba(214,145,80,.12);border-radius:12px;padding:12px 8px;text-align:center}
+.stat-v{font-family:‘Fraunces’,serif;font-size:22px;color:var(–am);font-weight:400;line-height:1}
+.stat-l{font-size:9px;color:var(–mu);letter-spacing:.1em;text-transform:uppercase;margin-top:5px;font-weight:500}
+
+/* Cards */
+.card{background:linear-gradient(175deg,#201409 0%,#190E08 100%);border:1px solid rgba(214,145,80,.13);border-radius:16px;padding:18px;margin-bottom:10px;cursor:pointer;transition:border-color .2s,transform .12s;position:relative;overflow:hidden}
+.card::before{content:’’;position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(214,145,80,.28),transparent)}
+.card:active{transform:scale(0.983);border-color:rgba(214,145,80,.45)}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.card-roaster{font-size:10px;color:var(–am);letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin-bottom:4px}
+.card-name{font-family:‘Fraunces’,serif;font-size:17px;font-weight:500;color:var(–cr);line-height:1.2;margin-bottom:7px}
+.card-meta{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.card-origin{font-size:11px;color:var(–mu);font-weight:500}
+.card-arome{margin-top:9px;font-size:12px;color:rgba(245,230,211,.62);font-style:italic;font-family:‘Fraunces’,serif;line-height:1.35}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:100px;font-size:10px;font-weight:500;letter-spacing:.04em;border:1px solid;line-height:1.4}
+
+/* Beans */
+.beans{display:inline-flex;gap:1px;align-items:center}
+.bn{line-height:1}
+
+/* FAB */
+.fab{position:fixed;bottom:max(28px,env(safe-area-inset-bottom,28px));right:22px;width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(–go) 0%,var(–am) 100%);border:none;color:#0E0805;font-size:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(214,145,80,.45),inset 0 1px 0 rgba(255,255,255,.2);transition:transform .18s,box-shadow .18s;z-index:100}
+.fab:active{transform:scale(0.90);box-shadow:0 4px 14px rgba(214,145,80,.3)}
+
+/* Section labels */
+.sl{font-size:10px;letter-spacing:.17em;text-transform:uppercase;color:var(–am);font-weight:600;margin-bottom:10px;margin-top:22px;display:flex;align-items:center;gap:8px}
+.sl::after{content:’’;flex:1;height:1px;background:linear-gradient(90deg,rgba(214,145,80,.2),transparent)}
+.fl{font-size:11px;color:var(–mu);letter-spacing:.06em;text-transform:uppercase;margin-bottom:7px;font-weight:500}
+.fw{margin-bottom:14px}
+.row2{display:flex;gap:10px}.row2>.fw{flex:1}
+
+/* Inputs */
+input,textarea,select{font-family:‘Manrope’,sans-serif;width:100%;background:rgba(214,145,80,.04);border:1px solid rgba(214,145,80,.16);border-radius:10px;color:var(–cr);padding:12px 14px;font-size:15px;outline:none;transition:border-color .2s,background .2s;font-weight:400}
+input:focus,textarea:focus,select:focus{border-color:var(–am);background:rgba(214,145,80,.07)}
+input::placeholder,textarea::placeholder{color:rgba(168,134,112,.45)}
+select option{background:#1A0E08;color:var(–cr)}
+textarea{resize:vertical;min-height:80px;line-height:1.55}
+
+/* Buttons */
+.btn-p{width:100%;padding:15px;background:linear-gradient(135deg,var(–go),var(–am));color:#0E0805;border:none;border-radius:12px;font-family:‘Manrope’,sans-serif;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:.04em;box-shadow:0 4px 18px rgba(214,145,80,.28);transition:opacity .2s,transform .1s}
+.btn-p:active{opacity:.84;transform:scale(.99)}
+.btn-g{width:100%;background:rgba(214,145,80,.04);border:1px solid rgba(214,145,80,.18);border-radius:12px;color:var(–mu);font-family:‘Manrope’,sans-serif;font-size:14px;cursor:pointer;padding:13px 16px;transition:all .18s;font-weight:500;margin-top:10px}
+.btn-g:active{border-color:var(–am);color:var(–cr)}
+.btn-danger{border-color:rgba(214,123,110,.22)!important;color:var(–re)!important}
+.back-btn{background:none;border:none;color:var(–mu);cursor:pointer;font-size:14px;font-family:‘Manrope’,sans-serif;font-weight:500;padding:0 0 16px;display:flex;align-items:center;gap:5px}
+.cancel-btn{background:none;border:none;color:var(–mu);cursor:pointer;font-size:14px;font-family:‘Manrope’,sans-serif;font-weight:500}
+
+/* Panel */
+.panel{background:var(–sur);border:1px solid rgba(214,145,80,.11);border-radius:16px;padding:16px 18px;margin-bottom:14px}
+
+/* Score bars */
+.bar-wrap{margin-bottom:10px}
+.bar-row{display:flex;justify-content:space-between;margin-bottom:5px}
+.bar-label{font-size:11px;color:var(–mu);letter-spacing:.08em;text-transform:uppercase;font-weight:500}
+.bar-val{font-size:11px;color:var(–am);font-weight:700}
+.bar-track{height:5px;background:rgba(214,145,80,.08);border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(–am),var(–go));transition:width .65s cubic-bezier(.34,1.56,.64,1)}
+
+/* Score row in form */
+.score-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.score-label{font-size:12px;color:var(–mu);letter-spacing:.06em;text-transform:uppercase;font-weight:500}
+.score-beans{display:flex;align-items:center;gap:0}
+.sbean{background:none;border:none;padding:4px;cursor:pointer;font-size:15px;line-height:1;transition:transform .1s}
+.sbean:active{transform:scale(.85)}
+.sval{font-size:12px;color:var(–am);font-weight:700;margin-left:8px;min-width:12px;font-family:‘Fraunces’,serif}
+
+/* Note globale circles */
+.note-circles{display:flex;justify-content:center;gap:11px;margin-bottom:22px}
+.nc{width:48px;height:48px;border-radius:50%;border:2px solid rgba(214,145,80,.18);background:transparent;color:var(–mu);font-size:16px;font-weight:700;cursor:pointer;transition:all .15s;font-family:‘Fraunces’,serif;display:flex;align-items:center;justify-content:center}
+.nc.on{border-color:var(–am);background:rgba(214,145,80,.14);color:var(–am)}
+
+/* Racheter */
+.vbtns{display:flex;gap:10px}
+.vbtn{flex:1;padding:12px;border-radius:12px;border:1px solid rgba(214,145,80,.14);background:transparent;color:var(–mu);font-family:‘Manrope’,sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .15s}
+.vbtn.yes.on{border-color:rgba(136,184,114,.38);background:rgba(136,184,114,.1);color:var(–gr)}
+.vbtn.no.on{border-color:rgba(214,123,110,.38);background:rgba(214,123,110,.1);color:var(–re)}
+
+/* Detail verdict chips */
+.vrow{display:flex;gap:10px;margin-bottom:20px}
+.vchip{flex:1;border-radius:12px;padding:11px;text-align:center;font-size:13px;font-weight:500;border:1px solid}
+.chip-yes{background:rgba(136,184,114,.08);border-color:rgba(136,184,114,.28);color:var(–gr)}
+.chip-no{background:rgba(214,123,110,.08);border-color:rgba(214,123,110,.28);color:var(–re)}
+.chip-date{background:rgba(214,145,80,.04);border-color:rgba(214,145,80,.11);color:var(–mu);font-size:12px}
+
+/* Globe score */
+.globe{background:linear-gradient(135deg,rgba(214,145,80,.13),rgba(214,145,80,.05));border:1px solid rgba(214,145,80,.3);border-radius:14px;padding:10px 15px;text-align:center;flex-shrink:0}
+.globe-v{font-family:‘Fraunces’,serif;font-size:26px;color:var(–am);font-weight:500;line-height:1}
+.globe-d{font-size:9px;color:var(–mu);letter-spacing:.12em;margin-top:3px}
+
+/* Toast */
+.toast{position:fixed;bottom:max(90px,calc(env(safe-area-inset-bottom,0px) + 80px));left:50%;transform:translateX(-50%);background:#1E1209;border:1px solid rgba(136,184,114,.38);color:var(–gr);padding:12px 22px;border-radius:100px;font-size:13px;font-weight:500;z-index:300;box-shadow:0 8px 32px rgba(0,0,0,.6);white-space:nowrap;pointer-events:none}
+.toast.err{border-color:rgba(214,123,110,.38);color:var(–re)}
+
+/* Radar */
+#rc{display:block}
+
+/* Animations */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.fi{animation:fadeInUp .35s cubic-bezier(.2,.8,.2,1) backwards}
+
+/* Empty state */
+.empty{text-align:center;padding:65px 22px 0}
+.empty-ico{font-size:40px;opacity:.28;margin-bottom:16px}
+.empty-t{font-family:‘Fraunces’,serif;font-size:18px;font-style:italic;opacity:.5;margin-bottom:8px;color:var(–cr)}
+.empty-s{font-size:13px;opacity:.55;color:var(–mu)}
+
+/* Arome quote */
+.quote{font-family:‘Fraunces’,serif;font-size:16px;font-style:italic;color:var(–cr);line-height:1.55}
+</style>
+
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ─── Constants ────────────────────────────────────────────────────────────────
+const SK='cavecafe1';
+const PROCS=['Lavé','Naturel','Honey','Black Honey','Anaérobie','Lavé + Honey','Lavé + Fermentation alcoolique','Honey + Fermentation alcoolique','Black Honey + Naturel'];
+const TORRS=['Claire','Médium clair','Médium','Médium foncé','Foncée / Italienne'];
+const SEED=[
+  {id:'sc1',date:'2026-04-25',torrefacteur:'Cumbé Coffee Roasters',nom:'Typica, Limaní & Anacafé 14',pays:'Mexique',region:'Coatepec, Veracruz',variete:'Typica, Limaní, Anacafé 14',process:'Lavé + Honey avec fermentation alcoolique',torrefaction:'Médium',methode:'espresso',prix:'14',acidite:5,corps:3,sucrosite:2,amertume:2,finish:3,note_globale:4,aromes:'Mandarine, pomme rouge, vivacité citronnée',commentaire:'Belle acidité prononcée — sous-extraction sur la Jura. Caramel et piloncillo en retrait. À retravailler : mouture plus fine, température max.',racheter:true},
+  {id:'sc2',date:'2026-04-26',torrefacteur:'Finca Las Nieves',nom:'San Juan Hachao',pays:'Mexique',region:'',variete:'Bourbon',process:'Naturel',torrefaction:'Médium',methode:'espresso',prix:'10',acidite:1,corps:5,sucrosite:5,amertume:1,finish:5,note_globale:5,aromes:'Fruits confits, fraise, figue, finish vineux',commentaire:'Excellent. Corps épais sirupeux, zéro acidité, beaucoup de sucrosité, long en bouche un peu fermenté. Mon préféré des trois mexicains.',racheter:true},
+  {id:'sc3',date:'2026-04-28',torrefacteur:'Libre (EST 2015)',nom:'Intenso & Afrutado',pays:'Mexique',region:'Veracruz',variete:'Garnica, Typica, Costa Rica',process:'Black Honey + Naturel',torrefaction:'Médium',methode:'espresso',prix:'15',acidite:4,corps:4,sucrosite:3,amertume:2,finish:4,note_globale:3,aromes:'Fruits jaunes, miel, tropical, fermenté très marqué',commentaire:'Profil clivant. Corps épais sirupeux, fermentation très poussée. Parfois oui, parfois non. Pas le matin à jeun — mieux après déjeuner. SCA 87.25.',racheter:true},
+];
+
+// ─── State ────────────────────────────────────────────────────────────────────
+const td=()=>new Date().toISOString().split(‘T’)[0];
+const mkF=()=>({date:td(),torrefacteur:’’,nom:’’,pays:’’,region:’’,variete:’’,process:’’,torrefaction:’’,methode:‘espresso’,prix:’’,acidite:0,corps:0,sucrosite:0,amertume:0,finish:0,note_globale:0,aromes:’’,commentaire:’’,racheter:null});
+const mkW=()=>({nom:’’,torrefacteur:’’,pays:’’,methode:‘espresso’,source:’’,prix:’’,notes:’’,date_added:td()});
+
+let S={view:‘list’,section:‘cave’,tab:‘espresso’,entries:[],wishlist:[],selected:null,selWish:null,form:mkF(),wform:mkW(),chart:null,tt:null};
+
+// ─── Storage ─────────────────────────────────────────────────────────────────
+const load=()=>{try{const r=localStorage.getItem(SK);return r?JSON.parse(r):null}catch(e){return null}};
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify({entries:S.entries,wishlist:S.wishlist,v:2}));return true}catch(e){return false}};
+
+// ─── Utils ────────────────────────────────────────────────────────────────────
+const esc=s=>{const d=document.createElement(‘div’);d.appendChild(document.createTextNode(s||’’));return d.innerHTML};
+const pc=p=>{const l=(p||’’).toLowerCase();
+if(l.includes(‘black honey’))return{c:’#C8A87B’,b:‘rgba(200,168,123,.32)’,bg:‘rgba(200,168,123,.08)’};
+if(l.includes(‘naturel’))return{c:’#F0B66D’,b:‘rgba(240,182,109,.32)’,bg:‘rgba(240,182,109,.08)’};
+if(l.includes(‘honey’))return{c:’#D9BE9B’,b:‘rgba(217,190,155,.32)’,bg:‘rgba(217,190,155,.08)’};
+if(l.includes(‘anaérobie’))return{c:’#D17BB8’,b:‘rgba(209,123,184,.32)’,bg:‘rgba(209,123,184,.08)’};
+if(l.includes(‘lavé’))return{c:’#7BB8D1’,b:‘rgba(123,184,209,.32)’,bg:‘rgba(123,184,209,.08)’};
+return{c:’#A88670’,b:‘rgba(168,134,112,.28)’,bg:‘rgba(168,134,112,.06)’};
+};
+const avg=e=>{const s=[e.acidite,e.corps,e.sucrosite,e.amertume,e.finish].filter(v=>v>0);return s.length?(s.reduce((a,b)=>a+b,0)/s.length).toFixed(1):null};
+const bns=(v,sz=13)=>[1,2,3,4,5].map(n=>`<span class="bn" style="font-size:${sz}px;color:${n<=v?'#D69150':'rgba(214,145,80,.2)'}">${n<=v?'◉':'◎'}</span>`).join(’’);
+const fdt=d=>d?new Date(d).toLocaleDateString(‘fr-FR’,{day:‘numeric’,month:‘short’,year:‘numeric’}):’’;
+const bdg=(t,col)=>`<span class="badge" style="color:${col.c};border-color:${col.b};background:${col.bg}">${esc(t)}</span>`;
+const selOpts=(opts,sel)=>’<option value="">Choisir…</option>’+opts.map(o=>`<option value="${esc(o)}"${sel===o?' selected':''}>${esc(o)}</option>`).join(’’);
+
+// ─── Toast ────────────────────────────────────────────────────────────────────
+function toast(msg,err=false){
+if(S.tt)clearTimeout(S.tt);
+document.querySelectorAll(’.toast’).forEach(el=>el.remove());
+const el=document.createElement(‘div’);
+el.className=‘toast’+(err?’ err’:’’);
+el.textContent=msg;
+document.body.appendChild(el);
+S.tt=setTimeout(()=>el.remove(),2500);
+}
+
+// ─── Collect form values ──────────────────────────────────────────────────────
+const g=id=>document.getElementById(id);
+const collectF=()=>({…S.form,nom:g(‘fn’)?.value||’’,torrefacteur:g(‘ft’)?.value||’’,pays:g(‘fp’)?.value||’’,region:g(‘fr’)?.value||’’,variete:g(‘fv’)?.value||’’,process:g(‘fpr’)?.value||’’,torrefaction:g(‘fto’)?.value||’’,prix:g(‘fpx’)?.value||’’,date:g(‘fd’)?.value||td(),aromes:g(‘fa’)?.value||’’,commentaire:g(‘fc’)?.value||’’});
+const collectW=()=>({…S.wform,nom:g(‘wn’)?.value||’’,torrefacteur:g(‘wt’)?.value||’’,pays:g(‘wp’)?.value||’’,prix:g(‘wpx’)?.value||’’,source:g(‘ws’)?.value||’’,notes:g(‘wno’)?.value||’’});
+
+// ─── Render helpers ───────────────────────────────────────────────────────────
+const sBar=(label,val)=>`<div class="bar-wrap"><div class="bar-row"><span class="bar-label">${label}</span><span class="bar-val">${val>0?val:'–'}</span></div><div class="bar-track"><div class="bar-fill" style="width:${val/5*100}%"></div></div></div>`;
+
+const sRow=(label,key,val)=>{
+const bs=[1,2,3,4,5].map(n=>`<button class="sbean" data-sk="${key}" data-sv="${n}" style="color:${n<=val?'#D69150':'rgba(214,145,80,.2)'}">${n<=val?'◉':'◎'}</button>`).join(’’);
+return`<div class="score-row"><span class="score-label">${label}</span><div class="score-beans">${bs}<span class="sval">${val>0?val:'–'}</span></div></div>`;
+};
+
+const allBadges=e=>{
+const col=pc(e.process);
+let o=’’;
+if(e.process)o+=bdg(e.process,col)+’ ’;
+if(e.torrefaction)o+=`<span class="badge" style="color:#A88670;border-color:rgba(168,134,112,.28);background:rgba(168,134,112,.06)">Torréf. ${esc(e.torrefaction)}</span> `;
+if(e.pays)o+=`<span class="badge" style="color:#F5E6D3;border-color:rgba(245,230,211,.12);background:rgba(245,230,211,.04)">${esc([e.pays,e.region].filter(Boolean).join(' · '))}</span> `;
+if(e.prix)o+=`<span class="badge" style="color:#88B872;border-color:rgba(136,184,114,.28);background:rgba(136,184,114,.07)">${esc(e.prix)}€/250g</span> `;
+if(e.variete)o+=`<span class="badge" style="color:#C5D693;border-color:rgba(197,214,147,.26);background:rgba(197,214,147,.05)">${esc(e.variete)}</span>`;
+return o;
+};
+
+// ─── Views ────────────────────────────────────────────────────────────────────
+function vList(){
+const filt=S.entries.filter(e=>e.methode===S.tab);
+const eC=S.entries.filter(e=>e.methode===‘espresso’).length;
+const vC=S.entries.filter(e=>e.methode===‘v60’).length;
+const wN=S.entries.filter(e=>e.note_globale>0);
+const avgG=wN.length?(wN.reduce((s,e)=>s+e.note_globale,0)/wN.length).toFixed(1):null;
+const uC=[…new Set(S.entries.map(e=>e.pays).filter(Boolean))].length;
+
+const stats=S.section===‘cave’&&S.entries.length>0?`<div class="stats">${[['Notées',wN.length||'–'],['Moy.',avgG||'–'],['Pays',uC||'–']].map(([l,v])=>`<div class="stat"><div class="stat-v">${v}</div><div class="stat-l">${l}</div></div>`).join('')}</div>`:’’;
+
+let cards=’’;
+if(S.section===‘cave’){
+if(!filt.length){
+cards=`<div class="empty"><div class="empty-ico">${S.tab==='espresso'?'☕':'☁'}</div><div class="empty-t">Aucune dégustation</div><div class="empty-s">Appuie sur + pour ajouter</div></div>`;
+} else {
+cards=filt.map((e,i)=>{
+const a=avg(e);const col=pc(e.process);
+return`<div class="card fi" style="animation-delay:${i*.04}s" data-a="open" data-id="${e.id}"> ${e.torrefacteur?`<div class="card-roaster">${esc(e.torrefacteur)}</div>`:''} <div class="card-top"> <div style="flex:1;min-width:0"><div class="card-name">${esc(e.nom||'Café sans nom')}</div></div> <div>${e.note_globale>0?`<div class="beans">${bns(e.note_globale,13)}</div>`:a?`<span style="color:#D69150;font-size:13px;font-weight:700">${a}</span>`:''}</div> </div> <div class="card-meta"> ${e.pays?`<span class="card-origin">${esc([e.pays,e.region].filter(Boolean).join(’ · ‘))}</span>`:''} ${e.process?bdg(e.process,col):''} ${e.racheter===true?`<span style="font-size:10px;color:#88B872;font-weight:500">✓</span>`:''} </div> ${e.aromes?`<div class="card-arome">${esc(e.aromes)}</div>`:''} </div>`;
+}).join(’’);
+}
+} else {
+if(!S.wishlist.length){
+cards=`<div class="empty"><div class="empty-ico">✦</div><div class="empty-t">Wishlist vide</div><div class="empty-s">Note les cafés que tu veux essayer</div></div>`;
+} else {
+cards=S.wishlist.map((w,i)=>`<div class="card fi" style="animation-delay:${i*.04}s" data-a="open-w" data-id="${w.id}"> ${w.torrefacteur?`<div class="card-roaster">${esc(w.torrefacteur)}</div>`:''} <div class="card-top"> <div class="card-name" style="flex:1">${esc(w.nom||'Café sans nom')}</div> <span class="badge" style="color:#D69150;border-color:rgba(214,145,80,.3);background:rgba(214,145,80,.08)">${w.methode==='espresso'?'☕':'☁'}</span> </div> <div class="card-meta"> ${w.pays?`<span class="card-origin">${esc(w.pays)}</span>`:''} ${w.prix?`<span class="badge" style="color:#88B872;border-color:rgba(136,184,114,.28);background:rgba(136,184,114,.07)">${esc(w.prix)}€</span>`:''} </div> ${w.notes?`<div class="card-arome">${esc(w.notes.length>85?w.notes.slice(0,85)+’…’:w.notes)}</div>`:''} </div>`).join(’’);
+}
+}
+
+return`
+
+  <div class="hdr">
+    <div class="eyebrow">Carnet de dégustation</div>
+    <h1 class="h1">Ma cave <em>café</em></h1>
+    <div class="nav-tabs">
+      <button class="nav-tab${S.section==='cave'?' active':''}" data-a="sec" data-v="cave">Cave · ${S.entries.length}</button>
+      <button class="nav-tab${S.section==='wish'?' active':''}" data-a="sec" data-v="wish">Wishlist · ${S.wishlist.length}</button>
+    </div>
+    ${stats}
+    ${S.section==='cave'?`<div class="tabs">
+      <button class="tab${S.tab==='espresso'?' active':''}" data-a="tab" data-v="espresso">☕ Espresso <span style="opacity:.6;font-size:11px">${eC}</span></button>
+      <button class="tab${S.tab==='v60'?' active':''}" data-a="tab" data-v="v60">☁ V60 <span style="opacity:.6;font-size:11px">${vC}</span></button>
+    </div>`:''}
+  </div>
+  <div class="body">${cards}</div>
+  <button class="fab" data-a="add">+</button>`;
+}
+
+function vDetail(){
+const e=S.selected;if(!e)return’’;
+const a=avg(e);
+const hasS=(e.acidite+e.corps+e.sucrosite+e.amertume+e.finish)>0;
+return`
+
+  <div class="sticky-hdr detail-hdr"><button class="back-btn" data-a="back">← Retour</button></div>
+  <div class="body fi">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:8px">
+      <div style="flex:1;min-width:0">
+        ${e.torrefacteur?`<div style="font-size:11px;color:var(--am);letter-spacing:.17em;text-transform:uppercase;font-weight:600;margin-bottom:6px">${esc(e.torrefacteur)}</div>`:''}
+        <h2 style="font-family:'Fraunces',serif;font-size:25px;font-weight:500;line-height:1.1;color:var(--cr)">${esc(e.nom||'Café sans nom')}</h2>
+      </div>
+      ${e.note_globale>0?`<div class="globe"><div class="globe-v">${e.note_globale}</div><div class="globe-d">/ 5</div></div>`:''}
+    </div>
+    ${e.note_globale>0?`<div style="display:flex;align-items:center;gap:6px;margin-bottom:16px"><div class="beans">${bns(e.note_globale,14)}</div><span style="color:var(--mu);font-size:12px">Note globale</span></div>`:''}
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:22px">${allBadges(e)}</div>
+    ${hasS?`
+    <div class="panel">
+      <div class="sl" style="margin-top:0">Profil de dégustation</div>
+      <div style="position:relative;height:230px"><canvas id="rc"></canvas></div>
+      ${a?`<div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(214,145,80,.1);display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;color:var(--mu);letter-spacing:.1em;text-transform:uppercase;font-weight:500">Moyenne</span><span style="color:var(--am);font-weight:700;font-size:15px;font-family:'Fraunces',serif">${a} / 5</span></div>`:''}</div>
+    <div class="panel">
+      <div class="sl" style="margin-top:0">Détail</div>
+      ${sBar('Acidité',e.acidite)}${sBar('Corps',e.corps)}${sBar('Sucrosité',e.sucrosite)}${sBar('Amertume',e.amertume)}${sBar('Finish',e.finish)}
+    </div>`:''}
+    ${e.aromes?`<div class="panel"><div class="sl" style="margin-top:0">Arômes perçus</div><div class="quote">« ${esc(e.aromes)} »</div></div>`:''}
+    ${e.commentaire?`<div class="panel"><div class="sl" style="margin-top:0">Notes</div><div style="color:rgba(245,230,211,.78);font-size:14px;line-height:1.65">${esc(e.commentaire)}</div></div>`:''}
+    <div class="vrow">
+      ${e.racheter!==null?`<div class="vchip ${e.racheter?'chip-yes':'chip-no'}">${e.racheter?'✓ À racheter':'✗ Pas convaincu'}</div>`:''}
+      ${e.date?`<div class="vchip chip-date">${fdt(e.date)}</div>`:''}
+    </div>
+    <button class="btn-g btn-danger" data-a="del" data-id="${e.id}">Supprimer cette dégustation</button>
+  </div>`;
+}
+
+function vWishDetail(){
+const w=S.selWish;if(!w)return’’;
+return`
+
+  <div class="sticky-hdr detail-hdr"><button class="back-btn" data-a="back-w">← Retour</button></div>
+  <div class="body fi">
+    ${w.torrefacteur?`<div style="font-size:11px;color:var(--am);letter-spacing:.17em;text-transform:uppercase;font-weight:600;margin-bottom:6px">${esc(w.torrefacteur)}</div>`:''}
+    <h2 style="font-family:'Fraunces',serif;font-size:25px;font-weight:500;line-height:1.1;color:var(--cr);margin-bottom:18px">${esc(w.nom||'Café sans nom')}</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:22px">
+      <span class="badge" style="color:#D69150;border-color:rgba(214,145,80,.3);background:rgba(214,145,80,.08)">${w.methode==='espresso'?'☕ Espresso':'☁ V60'}</span>
+      ${w.pays?`<span class="badge" style="color:#F5E6D3;border-color:rgba(245,230,211,.12);background:rgba(245,230,211,.04)">${esc(w.pays)}</span>`:''}
+      ${w.prix?`<span class="badge" style="color:#88B872;border-color:rgba(136,184,114,.28);background:rgba(136,184,114,.07)">${esc(w.prix)}€</span>`:''}
+    </div>
+    ${w.source?`<div class="panel"><div class="sl" style="margin-top:0">Où trouver</div><div style="color:var(--cr);font-size:14px;line-height:1.5">${esc(w.source)}</div></div>`:''}
+    ${w.notes?`<div class="panel"><div class="sl" style="margin-top:0">Pourquoi</div><div style="color:rgba(245,230,211,.78);font-size:14px;line-height:1.65">${esc(w.notes)}</div></div>`:''}
+    <button class="btn-p" style="margin-bottom:10px" data-a="to-cave" data-id="${w.id}">✓ Marquer comme acheté — Déguster</button>
+    <button class="btn-g btn-danger" data-a="del-w" data-id="${w.id}">Retirer de la wishlist</button>
+  </div>`;
+}
+
+function vForm(){
+const f=S.form;
+return`
+
+  <div class="sticky-hdr form-hdr">
+    <button class="cancel-btn" data-a="back">✕ Annuler</button>
+    <h2 class="h2">Nouvelle dégustation</h2>
+    <div style="width:58px"></div>
+  </div>
+  <div class="body fi">
+    <div class="sl" style="margin-top:18px">Méthode</div>
+    <div class="tabs">
+      <button class="tab${f.methode==='espresso'?' active':''}" data-a="fm" data-v="espresso">☕ Espresso</button>
+      <button class="tab${f.methode==='v60'?' active':''}" data-a="fm" data-v="v60">☁ V60 Filtre</button>
+    </div>
+    <div class="sl">Le café</div>
+    <div class="fw"><div class="fl">Nom du café</div><input id="fn" value="${esc(f.nom)}" placeholder="Las Nieves, Cumbé…"></div>
+    <div class="fw"><div class="fl">Torréfacteur</div><input id="ft" value="${esc(f.torrefacteur)}" placeholder="Belleville, Coutume, Terres de Café…"></div>
+    <div class="row2">
+      <div class="fw"><div class="fl">Prix (€/250g)</div><input id="fpx" type="number" value="${esc(f.prix)}" placeholder="0"></div>
+      <div class="fw"><div class="fl">Date</div><input id="fd" type="date" value="${f.date}"></div>
+    </div>
+    <div class="sl">Origine</div>
+    <div class="row2">
+      <div class="fw"><div class="fl">Pays</div><input id="fp" value="${esc(f.pays)}" placeholder="Mexique, Éthiopie…"></div>
+      <div class="fw"><div class="fl">Région</div><input id="fr" value="${esc(f.region)}" placeholder="Coatepec, Huila…"></div>
+    </div>
+    <div class="fw"><div class="fl">Variété</div><input id="fv" value="${esc(f.variete)}" placeholder="Typica, Bourbon, Geisha…"></div>
+    <div class="row2">
+      <div class="fw"><div class="fl">Process</div><select id="fpr">${selOpts(PROCS,f.process)}</select></div>
+      <div class="fw"><div class="fl">Torréfaction</div><select id="fto">${selOpts(TORRS,f.torrefaction)}</select></div>
+    </div>
+    <div class="sl">Profil de dégustation</div>
+    <div class="panel" style="margin-bottom:14px">
+      ${sRow('Acidité','acidite',f.acidite)}${sRow('Corps','corps',f.corps)}${sRow('Sucrosité','sucrosite',f.sucrosite)}${sRow('Amertume','amertume',f.amertume)}${sRow('Finish','finish',f.finish)}
+    </div>
+    <div class="fw"><div class="fl">Arômes perçus</div><input id="fa" value="${esc(f.aromes)}" placeholder="mandarine, pomme, caramel, fruits confits…"></div>
+    <div class="sl">Note globale</div>
+    <div class="note-circles">${[1,2,3,4,5].map(n=>`<button class="nc${f.note_globale===n?' on':''}" data-a="ng" data-v="${n}">${n}</button>`).join('')}</div>
+    <div class="sl">Verdict</div>
+    <div class="fw"><div class="fl">Notes libres</div><textarea id="fc" placeholder="Ce que tu ressens, réglages Jura ou V60, contexte…">${esc(f.commentaire)}</textarea></div>
+    <div class="fw"><div class="fl">À racheter ?</div>
+      <div class="vbtns">
+        <button class="vbtn yes${f.racheter===true?' on':''}" data-a="rach" data-v="true">✓ Oui</button>
+        <button class="vbtn no${f.racheter===false?' on':''}" data-a="rach" data-v="false">✗ Non</button>
+      </div>
+    </div>
+    <div style="margin-top:8px;margin-bottom:44px"><button class="btn-p" data-a="save">Enregistrer la dégustation</button></div>
+  </div>`;
+}
+
+function vWishForm(){
+const w=S.wform;
+return`
+
+  <div class="sticky-hdr form-hdr">
+    <button class="cancel-btn" data-a="back-w">✕ Annuler</button>
+    <h2 class="h2">Ajouter à la wishlist</h2>
+    <div style="width:58px"></div>
+  </div>
+  <div class="body fi">
+    <div class="sl" style="margin-top:18px">Méthode prévue</div>
+    <div class="tabs">
+      <button class="tab${w.methode==='espresso'?' active':''}" data-a="wm" data-v="espresso">☕ Espresso</button>
+      <button class="tab${w.methode==='v60'?' active':''}" data-a="wm" data-v="v60">☁ V60 Filtre</button>
+    </div>
+    <div class="sl">Le café</div>
+    <div class="fw"><div class="fl">Nom</div><input id="wn" value="${esc(w.nom)}" placeholder="Bourbon Rose, Geisha, Ethiopia Yirgacheffe…"></div>
+    <div class="fw"><div class="fl">Torréfacteur</div><input id="wt" value="${esc(w.torrefacteur)}" placeholder="Belleville, Coutume, September…"></div>
+    <div class="row2">
+      <div class="fw"><div class="fl">Pays</div><input id="wp" value="${esc(w.pays)}" placeholder="Colombie, Éthiopie…"></div>
+      <div class="fw"><div class="fl">Prix estimé (€)</div><input id="wpx" type="number" value="${esc(w.prix)}" placeholder="14"></div>
+    </div>
+    <div class="sl">Sourcing</div>
+    <div class="fw"><div class="fl">Où le trouver</div><input id="ws" value="${esc(w.source)}" placeholder="Boutique Belleville, en ligne, marché…"></div>
+    <div class="fw"><div class="fl">Pourquoi je le veux</div><textarea id="wno" placeholder="Ce qui m'attire, ce que j'attends de ce café…">${esc(w.notes)}</textarea></div>
+    <div style="margin-top:8px;margin-bottom:44px"><button class="btn-p" data-a="save-w">Ajouter à la wishlist</button></div>
+  </div>`;
+}
+
+// ─── Chart ────────────────────────────────────────────────────────────────────
+function initChart(){
+const canvas=document.getElementById(‘rc’);
+if(!canvas||!S.selected)return;
+if(S.chart){S.chart.destroy();S.chart=null;}
+canvas.style.width=‘100%’;canvas.style.height=‘100%’;
+S.chart=new Chart(canvas,{
+type:‘radar’,
+data:{labels:[‘Acidité’,‘Corps’,‘Sucrosité’,‘Amertume’,‘Finish’],datasets:[{
+data:[S.selected.acidite,S.selected.corps,S.selected.sucrosite,S.selected.amertume,S.selected.finish],
+backgroundColor:‘rgba(214,145,80,.18)’,borderColor:’#D69150’,borderWidth:2,
+pointBackgroundColor:’#D69150’,pointRadius:4,pointHoverRadius:6,pointBorderColor:‘transparent’,
+}]},
+options:{responsive:true,maintainAspectRatio:false,
+scales:{r:{min:0,max:5,ticks:{stepSize:1,display:false,backdropColor:‘transparent’},
+grid:{color:‘rgba(214,145,80,.14)’},angleLines:{color:‘rgba(214,145,80,.1)’},
+pointLabels:{color:’#A88670’,font:{family:‘Manrope’,size:11,weight:‘500’},padding:8}}},
+plugins:{legend:{display:false},tooltip:{backgroundColor:’#241510’,titleColor:’#F5E6D3’,bodyColor:’#A88670’,borderColor:‘rgba(214,145,80,.25)’,borderWidth:1}}},
+});
+}
+
+// ─── Main render ──────────────────────────────────────────────────────────────
+function render(){
+const app=document.getElementById(‘app’);
+if(S.view===‘list’)app.innerHTML=vList();
+else if(S.view===‘detail’)app.innerHTML=vDetail();
+else if(S.view===‘wish-detail’)app.innerHTML=vWishDetail();
+else if(S.view===‘form’)app.innerHTML=vForm();
+else if(S.view===‘wish-form’)app.innerHTML=vWishForm();
+if(S.view===‘detail’&&S.selected)requestAnimationFrame(initChart);
+}
+
+// ─── Events ───────────────────────────────────────────────────────────────────
+document.addEventListener(‘click’,ev=>{
+const el=ev.target.closest(’[data-a]’);
+if(!el)return;
+const a=el.dataset.a,v=el.dataset.v,id=el.dataset.id;
+
+// Score beans — collect form first so typed values survive re-render
+if(el.classList.contains(‘sbean’)){
+const key=el.dataset.sk,n=parseInt(el.dataset.sv);
+S.form={…collectF(),[key]:S.form[key]===n?0:n};render();return;
+}
+
+if(a===‘sec’){S.section=v;render();return;}
+if(a===‘tab’){S.tab=v;render();return;}
+if(a===‘add’){
+if(S.section===‘wish’){S.wform=mkW();S.view=‘wish-form’;}
+else{S.form={…mkF(),methode:S.tab};S.view=‘form’;}
+render();return;
+}
+if(a===‘open’){S.selected=S.entries.find(e=>e.id===id)||null;S.view=‘detail’;render();return;}
+if(a===‘open-w’){S.selWish=S.wishlist.find(w=>w.id===id)||null;S.view=‘wish-detail’;render();return;}
+if(a===‘back’){S.view=‘list’;render();return;}
+if(a===‘back-w’){S.view=‘list’;S.section=‘wish’;render();return;}
+if(a===‘fm’){S.form={…collectF(),methode:v};render();return;}
+if(a===‘wm’){S.wform={…collectW(),methode:v};render();return;}
+if(a===‘ng’){const n=parseInt(v);S.form={…collectF(),note_globale:S.form.note_globale===n?0:n};render();return;}
+if(a===‘rach’){const b=v===‘true’;S.form={…collectF(),racheter:S.form.racheter===b?null:b};render();return;}
+if(a===‘save’){
+const entry={…collectF(),id:‘e’+Date.now()};
+S.entries=[entry,…S.entries];
+const ok=save();S.form=mkF();S.view=‘list’;render();
+toast(ok?‘Dégustation enregistrée ✓’:‘Enregistré — vérifie le navigateur’,!ok);return;
+}
+if(a===‘save-w’){
+const entry={…collectW(),id:‘w’+Date.now()};
+S.wishlist=[entry,…S.wishlist];
+const ok=save();S.wform=mkW();S.section=‘wish’;S.view=‘list’;render();
+toast(ok?‘Ajouté à la wishlist ✓’:‘Ajouté — vérifie le navigateur’,!ok);return;
+}
+if(a===‘del’){
+S.entries=S.entries.filter(e=>e.id!==id);
+save();S.selected=null;S.view=‘list’;render();toast(‘Supprimé’);return;
+}
+if(a===‘del-w’){
+S.wishlist=S.wishlist.filter(w=>w.id!==id);
+save();S.selWish=null;S.section=‘wish’;S.view=‘list’;render();toast(‘Retiré de la wishlist’);return;
+}
+if(a===‘to-cave’){
+const w=S.wishlist.find(x=>x.id===id);
+if(w){S.form={…mkF(),nom:w.nom,torrefacteur:w.torrefacteur,pays:w.pays,methode:w.methode,prix:w.prix,commentaire:w.notes?`Wishlist: ${w.notes}`:’’};S.section=‘cave’;S.view=‘form’;render();}
+return;
+}
+});
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+(()=>{
+const d=load();
+if(d&&(d.entries?.length||d.wishlist?.length)){
+S.entries=d.entries||[];S.wishlist=d.wishlist||[];
+} else {
+S.entries=[…SEED];S.wishlist=[];save();
+}
+render();
+})();
+</script>
+
+</body>
+</html>
